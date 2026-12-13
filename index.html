@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Fitness Station Gym</title>
+<style>
+:root{--bg:#101010;--panel:#1c1c1c;--gold:#d8b56d;--muted:#aaa;--line:#343434;--green:#68c995;--red:#e17a7a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f4f4;font:15px system-ui,Arial,sans-serif}
+header{padding:16px 18px 14px;background:#171717;border-bottom:1px solid #403622;display:flex;align-items:center;gap:12px}
+.brandLogo{width:58px;height:58px;object-fit:cover;border-radius:13px;border:1px solid var(--gold);background:#000}
+.brandText{min-width:0}
+header small{color:var(--gold);letter-spacing:2px;font-weight:700}header h1{margin:5px 0 0;font-size:22px;color:#ead2a0}
+main{max-width:760px;margin:auto;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#242424;border-radius:12px;padding:14px}.stat b{display:block;color:var(--gold);font-size:23px;margin-top:5px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+button,.btn{background:#292929;color:#f4f4f4;border:1px solid #555;border-radius:10px;padding:11px 12px;font-size:14px;cursor:pointer}
+button.primary{background:var(--gold);color:#17120a;border-color:var(--gold);font-weight:700}
+button.active{border-color:var(--gold);color:var(--gold)}
+input,select{width:100%;padding:12px;background:#111;color:white;border:1px solid #555;border-radius:9px;margin:5px 0 12px;font-size:15px}
+label{color:#ccc;font-size:13px}h2{font-size:18px;margin:4px 0 12px;color:var(--gold)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.item{border-top:1px solid var(--line);padding:12px 0}.muted{color:var(--muted);font-size:13px}.pill{font-size:12px;padding:4px 8px;border-radius:20px;background:#333}
+.good{color:var(--green)}.bad{color:var(--red)}.hidden{display:none!important}
+#lock{position:fixed;inset:0;background:#101010;z-index:10;display:grid;place-items:center;padding:22px}
+.lockbox{width:min(360px,100%);background:#1d1d1d;border:1px solid #57482c;border-radius:18px;padding:24px;text-align:center}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;padding:10px 16px;border-radius:10px;display:none}
+video{width:100%;border-radius:10px;background:#000}
+small.note{color:#aaa;display:block;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="lock">
+ <div class="lockbox">
+  <img id="lockLogo" class="brandLogo" src="icon-192.png" alt="Gym logo" style="width:76px;height:76px;margin:0 auto 10px;display:block"><small style="color:#d8b56d;letter-spacing:2px">FITNESS STATION</small>
+  <h2 style="font-size:24px;margin:8px 0;color:#ead2a0">Owner Login</h2>
+  <p class="muted" id="lockHint">Create your 4-digit owner PIN</p>
+  <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" style="text-align:center;letter-spacing:8px;font-size:22px">
+  <button class="primary" style="width:100%" onclick="unlock()">Continue</button>
+  <small class="note" style="margin-top:12px">Set a PIN only you know. This starter app stores records on this device.</small>
+ </div>
+</div>
+<header><img id="headerLogo" class="brandLogo" src="icon-192.png" alt="Gym logo"><div class="brandText"><small>FITNESS STATION</small><h1>Gym Management</h1></div></header>
+<main>
+ <div class="grid">
+  <div class="stat">Total Members<b id="totalMembers">0</b></div>
+  <div class="stat">Today's Attendance<b id="todayCount">0</b></div>
+  <div class="stat">Fees Collected<b id="collected">₹0</b></div>
+  <div class="stat">Pending Fees<b id="pending">₹0</b></div>
+ </div>
+ <nav>
+  <button class="active" onclick="showTab('home',this)">Dashboard</button>
+  <button onclick="showTab('members',this)">Members</button>
+  <button onclick="showTab('attendance',this)">Attendance</button>
+  <button onclick="showTab('settings',this)">Settings</button>
+ </nav>
+ <section id="home" class="tab">
+  <div class="card"><h2>Quick Actions</h2><div class="row">
+   <button class="primary" onclick="showTab('members')">+ Add Member</button>
+   <button onclick="showTab('attendance')">Mark Attendance</button>
+  </div></div>
+  <div class="card"><h2>Membership Alerts</h2><div id="alerts" class="muted">No alerts yet.</div></div>
+  <div class="card"><h2>Important</h2><small class="note">This is a free starter version. Data is saved in this browser on this phone. It is not automatically synced or backed up to the cloud. Export your data regularly.</small></div>
+ </section>
+ <section id="members" class="tab hidden">
+  <div class="card">
+   <h2>Add New Member</h2>
+   <label>Full name</label><input id="mName" placeholder="Member name">
+   <label>Mobile number</label><input id="mPhone" inputmode="tel" placeholder="Mobile number">
+   <label>Membership plan</label><select id="mPlan"><option value="1">1 Month</option><option value="3">3 Months</option><option value="6">6 Months</option><option value="12">12 Months</option></select>
+   <label>Fee amount (₹)</label><input id="mFee" type="number" min="0" placeholder="e.g. 1500">
+   <label>Payment status</label><select id="mPaid"><option value="yes">Paid</option><option value="no">Pending</option></select>
+   <button class="primary" onclick="addMember()">Save Member</button>
+  </div>
+  <div class="card"><div class="row"><h2>Member List</h2><button onclick="exportData()">Export Backup</button></div>
+   <input id="searchMember" placeholder="Search name or mobile" oninput="renderMembers()"><div id="memberList"></div>
+   <label class="muted">Restore backup (JSON)</label><input type="file" accept=".json,application/json" onchange="importData(event)">
+  </div>
+ </section>
+ <section id="attendance" class="tab hidden">
+  <div class="card"><h2>Manual Attendance</h2>
+   <label>Select member</label><select id="attMember"></select>
+   <button class="primary" onclick="markAttendance()">Mark Present</button>
+   <div class="muted" style="margin-top:8px">One attendance entry per member per day.</div>
+  </div>
+  <div class="card"><h2>QR Attendance Scanner</h2>
+   <p class="muted">Open the camera and scan a member QR code. QR scanning requires a secure HTTPS connection and a supported Android browser.</p>
+   <button onclick="startScanner()">Start Camera Scanner</button> <button onclick="stopScanner()">Stop</button>
+   <video id="video" class="hidden" playsinline></video><div id="scanStatus" class="muted"></div>
+   <div id="qrHelp" class="muted">Each member has a QR value in their member details. Generate/print QR cards using the member ID as the QR text.</div>
+  </div>
+  <div class="card"><h2>Today's Attendance</h2><div id="attendanceList"></div></div>
+ </section>
+ <section id="settings" class="tab hidden">
+  <div class="card"><h2>Gym Logo & App Icon</h2>
+   <p class="muted">Change the logo shown inside this app. The selected image is saved on this device.</p>
+   <img id="logoPreview" src="icon-512.png" alt="Current gym logo" style="width:130px;height:130px;object-fit:cover;border-radius:18px;border:1px solid var(--gold);display:block;margin:10px 0">
+   <label>Choose new gym logo</label><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="changeLogo(event)">
+   <button onclick="resetLogo()">Restore default logo</button>
+   <small class="note">Note: This changes the logo inside the app immediately. For an already-installed Android home-screen icon, the app package/manifest icon may need to be updated and the app reinstalled or refreshed.</small>
+  </div>
+ </section>
+</main>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let members=[], attendance=[], payments=[], pinHash=localStorage.getItem('fsg_pin')||'';
+let scannerStream=null, scanLoop=null;
+function load(){try{members=JSON.parse(localStorage.getItem('fsg_members')||'[]');attendance=JSON.parse(localStorage.getItem('fsg_attendance')||'[]');payments=JSON.parse(localStorage.getItem('fsg_payments')||'[]')}catch(e){members=[];attendance=[];payments=[]}applySavedLogo()}
+function applySavedLogo(){let src=localStorage.getItem('fsg_custom_logo')||'icon-192.png';['lockLogo','headerLogo','logoPreview'].forEach(id=>{if($(id))$(id).src=src})}
+function changeLogo(e){let f=e.target.files&&e.target.files[0];if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)){toast('Choose PNG, JPG or WEBP image');return}if(f.size>5*1024*1024){toast('Image must be under 5 MB');return}let reader=new FileReader();reader.onload=()=>{localStorage.setItem('fsg_custom_logo',reader.result);applySavedLogo();toast('Gym logo updated')};reader.readAsDataURL(f)}
+function resetLogo(){localStorage.removeItem('fsg_custom_logo');applySavedLogo();$('logoFile').value='';toast('Default logo restored')}
+function save(){localStorage.setItem('fsg_members',JSON.stringify(members));localStorage.setItem('fsg_attendance',JSON.stringify(attendance));localStorage.setItem('fsg_payments',JSON.stringify(payments));render()}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
+function unlock(){let p=$('pinInput').value;if(!/^\d{4}$/.test(p)){toast('Enter exactly 4 digits');return}if(!pinHash){pinHash=p;localStorage.setItem('fsg_pin',p);$('lock').classList.add('hidden');toast('PIN created')}else if(p===pinHash){$('lock').classList.add('hidden')}else toast('Incorrect PIN')}
+function showTab(id,btn){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');render()}
+function today(){return new Date().toISOString().slice(0,10)}
+function addMember(){let name=$('mName').value.trim(),phone=$('mPhone').value.trim(),fee=Number($('mFee').value),months=Number($('mPlan').value);if(!name||!phone){toast('Enter name and mobile');return}let start=new Date(),end=new Date(start);end.setMonth(end.getMonth()+months);let m={id:'FSG'+Date.now().toString().slice(-8),name,phone,months,fee,paid:$('mPaid').value==='yes',start:start.toISOString().slice(0,10),expiry:end.toISOString().slice(0,10)};members.push(m);if(m.paid)payments.push({memberId:m.id,amount:fee,date:today()});$('mName').value='';$('mPhone').value='';$('mFee').value='';save();toast('Member saved')}
+function markById(id){let m=members.find(x=>x.id===id);if(!m){toast('Member ID not found');return}if(attendance.some(a=>a.memberId===id&&a.date===today())){toast('Already marked today');return}attendance.push({memberId:id,date:today(),time:new Date().toLocaleTimeString()});save();toast(m.name+' marked present')}
+function markAttendance(){if(!$('attMember').value){toast('Add a member first');return}markById($('attMember').value)}
+function render(){ $('totalMembers').textContent=members.length;$('todayCount').textContent=attendance.filter(a=>a.date===today()).length;$('collected').textContent='₹'+payments.reduce((s,p)=>s+Number(p.amount||0),0);$('pending').textContent='₹'+members.filter(m=>!m.paid).reduce((s,m)=>s+Number(m.fee||0),0);
+ $('attMember').innerHTML=members.map(m=>`<option value="${m.id}">${esc(m.name)} — ${esc(m.phone)}</option>`).join('');
+ let q=($('searchMember')?.value||'').toLowerCase();$('memberList').innerHTML=members.filter(m=>(m.name+' '+m.phone).toLowerCase().includes(q)).map(m=>`<div class="item"><div class="row"><b>${esc(m.name)}</b><span class="pill ${m.paid?'good':'bad'}">${m.paid?'Paid':'Pending'}</span></div><div class="muted">${esc(m.phone)} · ${m.months} month(s) · Expires ${m.expiry}</div><div class="muted">Member QR text / ID: <b>${m.id}</b></div><div class="row" style="margin-top:8px"><button onclick="markById('${m.id}')">Mark Present</button><button onclick="togglePaid('${m.id}')">${m.paid?'Set Pending':'Mark Paid'}</button><button onclick="removeMember('${m.id}')">Delete</button></div></div>`).join('')||'<p class="muted">No members found.</p>';
+ $('attendanceList').innerHTML=attendance.filter(a=>a.date===today()).map(a=>{let m=members.find(x=>x.id===a.memberId);return `<div class="item"><b>${esc(m?.name||'Deleted member')}</b><div class="muted">${a.time||''} · ${a.date}</div></div>`}).join('')||'<p class="muted">No attendance marked today.</p>';
+ let expired=members.filter(m=>m.expiry<today()),soon=members.filter(m=>m.expiry>=today()&&m.expiry<=new Date(Date.now()+7*86400000).toISOString().slice(0,10));$('alerts').innerHTML=[...expired.map(m=>`<div class="item bad">${esc(m.name)} — membership expired (${m.expiry})</div>`),...soon.map(m=>`<div class="item">${esc(m.name)} — expires soon (${m.expiry})</div>`)].join('')||'No expiry alerts.';
+}
+function togglePaid(id){let m=members.find(x=>x.id===id);if(!m)return;m.paid=!m.paid;if(m.paid)payments.push({memberId:id,amount:m.fee,date:today()});else{let i=payments.findLastIndex?payments.findLastIndex(p=>p.memberId===id):payments.map(p=>p.memberId).lastIndexOf(id);if(i>=0)payments.splice(i,1)}save()}
+function removeMember(id){if(!confirm('Delete this member?'))return;members=members.filter(m=>m.id!==id);save()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function exportData(){let data={members,attendance,payments};let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=url;a.download='fitness-station-backup.json';a.click();URL.revokeObjectURL(url)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);members=d.members||[];attendance=d.attendance||[];payments=d.payments||[];save();toast('Backup restored')}catch(x){toast('Invalid backup file')}};r.readAsText(f)}
+async function startScanner(){if(!('BarcodeDetector'in window)){toast('QR scanner not supported in this browser. Use manual attendance.');return}try{scannerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});$('video').srcObject=scannerStream;$('video').classList.remove('hidden');await $('video').play();let detector=new BarcodeDetector({formats:['qr_code']});scanLoop=setInterval(async()=>{try{let codes=await detector.detect($('video'));if(codes.length){let id=codes[0].rawValue.trim();markById(id);$('scanStatus').textContent='Scanned: '+id;stopScanner()}}catch(e){}},700);$('scanStatus').textContent='Camera active — point it at a member QR code.'}catch(e){toast('Camera permission denied or unavailable')}}
+function stopScanner(){if(scanLoop)clearInterval(scanLoop);scanLoop=null;if(scannerStream)scannerStream.getTracks().forEach(t=>t.stop());scannerStream=null;$('video').classList.add('hidden')}
+load();if(pinHash)$('lockHint').textContent='Enter your 4-digit owner PIN';render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
